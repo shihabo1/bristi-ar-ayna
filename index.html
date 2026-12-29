@@ -383,7 +383,99 @@
   }
   .sound-btn.off { opacity: .55; }
 
+  /* ---------- lock screen ---------- */
+  body.locked .page, body.locked .nav, body.locked .sound-btn,
+  body.locked #dropLayer, body.locked .moon,
+  body.locked #rainCanvas, body.locked .puddle { visibility: hidden; }
+  .lock {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:
+      radial-gradient(circle 2px at 12% 18%, rgba(255,240,220,.9), transparent 100%),
+      radial-gradient(circle 1.6px at 84% 12%, rgba(255,240,220,.8), transparent 100%),
+      radial-gradient(circle 1.8px at 68% 30%, rgba(255,225,240,.75), transparent 100%),
+      radial-gradient(circle 1.5px at 24% 42%, rgba(255,240,220,.7), transparent 100%),
+      radial-gradient(circle 2px at 90% 58%, rgba(255,225,240,.7), transparent 100%),
+      radial-gradient(circle 1.6px at 8% 72%, rgba(255,240,220,.65), transparent 100%),
+      radial-gradient(circle 1.8px at 76% 84%, rgba(255,225,240,.65), transparent 100%),
+      radial-gradient(ellipse 80% 50% at 50% 34%, rgba(255,120,185,.22), transparent 65%),
+      radial-gradient(ellipse 90% 55% at 50% -10%, #4a2a63 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 110%, #173a5e 0%, transparent 65%),
+      linear-gradient(180deg, #14102e 0%, #1d1740 45%, #10233f 100%);
+    transition: opacity .65s ease;
+  }
+  .lock.unlocked { opacity: 0; pointer-events: none; }
+  .lock-inner {
+    display: flex; flex-direction: column; align-items: center;
+    width: min(340px, 90vw); text-align: center;
+  }
+  .lock-inner.shake { animation: lockShake .5s ease; }
+  @keyframes lockShake {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-11px); }
+    38% { transform: translateX(10px); }
+    58% { transform: translateX(-7px); }
+    78% { transform: translateX(5px); }
+  }
+  .lock-heart {
+    width: 104px; height: 104px; border-radius: 50%;
+    display: grid; place-items: center; margin-bottom: 8px;
+    background: radial-gradient(circle at 38% 32%, rgba(255,205,232,.32), rgba(255,130,190,.12) 60%, rgba(255,130,190,.04));
+    border: 1.5px solid rgba(255,183,217,.45);
+    box-shadow: 0 0 42px 8px rgba(255,130,190,.30), inset 0 0 24px rgba(255,150,205,.18);
+    animation: lockBeat 1.9s ease-in-out infinite;
+  }
+  @keyframes lockBeat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.07); }
+    26% { transform: scale(1); }
+    40% { transform: scale(1.045); }
+    54% { transform: scale(1); }
+  }
+  .lock-heart svg {
+    width: 58px; height: 58px; overflow: visible;
+    filter: drop-shadow(0 0 14px rgba(255,110,175,.75));
+  }
+  .lock h1 { font-size: clamp(40px, 11vw, 54px); }
+  .lock-form {
+    display: flex; flex-direction: column; align-items: stretch;
+    width: 100%; margin-top: 26px;
+  }
+  .lock-input {
+    width: 100%; padding: 15px 20px; border-radius: 999px;
+    border: 1.5px solid rgba(255,183,217,.55);
+    background: rgba(46,28,78,.55); backdrop-filter: blur(6px);
+    color: #ffeef6; font-family: "Quicksand", system-ui, sans-serif;
+    font-size: 17px; font-weight: 600; letter-spacing: .06em;
+    text-align: center; outline: none;
+    box-shadow: inset 0 0 18px rgba(20,10,50,.45), 0 6px 20px rgba(0,0,0,.35);
+    transition: border-color .25s ease, box-shadow .25s ease;
+    -webkit-user-select: text; user-select: text;
+  }
+  .lock-input::placeholder { color: rgba(255,213,234,.55); letter-spacing: .03em; }
+  .lock-input:focus {
+    border-color: rgba(255,158,203,.95);
+    box-shadow: inset 0 0 18px rgba(20,10,50,.45), 0 0 22px rgba(255,140,200,.45);
+  }
+  .lock-error {
+    min-height: 24px; margin: 10px 0 2px;
+    font-size: 15.5px; font-weight: 700; color: #ffb7d9;
+    text-shadow: 0 0 12px rgba(255,120,185,.55);
+  }
+  .lock-btn {
+    margin-top: 6px; padding: 15px 20px; border-radius: 999px; border: 0;
+    background: linear-gradient(135deg, #ff8fc4, #f43d7f);
+    color: #fff; font-family: "Quicksand", system-ui, sans-serif;
+    font-size: 17px; font-weight: 700; letter-spacing: .05em; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(244,61,127,.42), 0 0 20px rgba(255,140,200,.35);
+    transition: transform .18s ease;
+    touch-action: manipulation;
+  }
+  .lock-btn:active { transform: scale(.96); }
+
   @media (prefers-reduced-motion: reduce) {
+    .lock-heart, .lock-inner.shake { animation: none; }
     .hint { animation: none; }
     .star, .shooting-star, .cloud, .big-moon::before { animation: none; }
     .page { transition: opacity .2s ease, visibility 0s .2s; transform: none; }
@@ -391,7 +483,37 @@
   }
 </style>
 </head>
-<body>
+<body class="locked">
+  <!-- Lock screen -->
+  <div class="lock" id="lock">
+    <div class="lock-inner" id="lockInner">
+      <div class="lock-heart" aria-hidden="true">
+        <svg viewBox="0 0 200 190" role="img" aria-label="">
+          <defs>
+            <radialGradient id="lockHeartGrad" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#ffb3d4"/>
+              <stop offset="38%" stop-color="#ff6fae"/>
+              <stop offset="75%" stop-color="#f43d7f"/>
+              <stop offset="100%" stop-color="#c9184a"/>
+            </radialGradient>
+          </defs>
+          <path d="M100 172 C60 140 18 108 18 64 C18 34 40 14 66 14 C82 14 95 23 100 36 C105 23 118 14 134 14 C160 14 182 34 182 64 C182 108 140 140 100 172 Z" fill="url(#lockHeartGrad)"/>
+          <ellipse cx="64" cy="52" rx="24" ry="14" fill="#ffffff" opacity=".38" transform="rotate(-24 64 52)"/>
+          <circle cx="100" cy="88" r="13" fill="#5c1030" opacity=".88"/>
+          <path d="M93 96 L107 96 L112 128 L88 128 Z" fill="#5c1030" opacity=".88"/>
+        </svg>
+      </div>
+      <h1>passcode dao bou jaan</h1>
+      <form class="lock-form" id="lockForm">
+        <input class="lock-input" id="lockInput" type="text" placeholder="passcode lekho"
+               autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+               aria-label="Passcode" />
+        <p class="lock-error" id="lockError" aria-live="polite"></p>
+        <button class="lock-btn" type="submit">Kholo 💗</button>
+      </form>
+    </div>
+  </div>
+
   <div class="moon" aria-hidden="true"></div>
   <canvas id="rainCanvas" aria-hidden="true"></canvas>
   <div class="puddle" aria-hidden="true"></div>
@@ -524,6 +646,7 @@
   var heartHolding = false;
 
   function goTo(n) {
+    if (document.body.classList.contains("locked")) return;
     if (n === current || n < 1 || n > 4) return;
     var leaving = current;
     current = n;
@@ -749,7 +872,7 @@
     soundBtn.classList.toggle("off", !soundOn);
   }
   function startRainSound() {
-    if (!soundWanted) return;
+    if (!soundWanted || document.body.classList.contains("locked")) return;
     try {
       if (!audioCtx) buildRainSound();
       if (audioCtx.state === "suspended") audioCtx.resume();
@@ -1075,6 +1198,30 @@
     if (e.key === " " || e.key === "Enter") holdEnd();
   });
   bigHeart.addEventListener("blur", holdEnd);
+
+  /* ---------------- lock screen ---------------- */
+  var lock = document.getElementById("lock");
+  var lockInner = document.getElementById("lockInner");
+  var lockForm = document.getElementById("lockForm");
+  var lockInput = document.getElementById("lockInput");
+  var lockError = document.getElementById("lockError");
+  lockForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (lockInput.value.trim().toLowerCase() === "romaisaapakhi") {
+      lockError.textContent = "";
+      document.body.classList.remove("locked");
+      lock.classList.add("unlocked");
+      lockInput.blur();
+      startRainSound();
+      setTimeout(function () { lock.remove(); }, 700);
+    } else {
+      lockError.textContent = "bhul passcode 🥺";
+      lockInner.classList.remove("shake");
+      void lockInner.offsetWidth; /* restart the shake */
+      lockInner.classList.add("shake");
+      lockInput.select();
+    }
+  });
 })();
 </script>
 </body>
